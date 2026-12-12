@@ -1,0 +1,73 @@
+Mon Dec  7 17:55:53 UTC 2026 host b-10-22 job 63145 criterion svreg_slow_whitened
+17:56:25 train: /scratch/asv8785/am_cache_smoke/res224/train.npy exists (use --overwrite to rebuild)
+17:56:25 valid: /scratch/asv8785/am_cache_smoke/res224/valid.npy exists (use --overwrite to rebuild)
+== 1. svreg_slow_whitened with default hyperparameters, 2 epochs
+/scratch/asv8785/miniforge3/envs/amjepa/lib/python3.11/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+17:56:56 warning: no GPU found; running on CPU
+17:56:56 loading train (7, 81, 11, 224, 224) float32 (1.2 GiB) into cpu
+/scratch/asv8785/am_jepa/am_jepa.py:177: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  X[i:i + 8] = torch.from_numpy(np.ascontiguousarray(mm[i:i + 8]))
+17:57:05 loading valid (3, 81, 11, 224, 224) float32 (0.5 GiB) into cpu
+17:57:09 windows: SSL train 518 | probe fit 60 / select 10 (held-out train trajectories) | valid 222; data on cpu
+/scratch/asv8785/miniforge3/envs/amjepa/lib/python3.11/site-packages/torch/nn/modules/conv.py:730: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Convolution.cpp:1135.)
+  return F.conv3d(
+17:57:10 encoder matches the repo ConvEncoder (max |diff| 0.0e+00); embedding 128x14x14
+17:57:10 params: encoder 2.06M, predictor 0.80M; strides [2, 2, 2, 2]
+17:57:48   warning: SGD linear probe 1.1516 > 1.1 x ridge 0.4712; raise --linear-epochs
+17:57:48 [svreg_slow_whitened] epoch 0/2 | valid pred 0.446 | std tok 0.34 (1x init) rankme tok 36.4 pool 7.2 | pooled: linear 1.152 kNN 0.628 | flat: linear 3.942 kNN 0.896
+17:57:48 [svreg_slow_whitened] 4 micro-steps x 8 per epoch, 2 optimizer steps of 16; 2 epochs; hp {'K': 4, 'lambda_s': 5.0, 'lambda_b': 10.0, 'lambda_r': 1.0, 'std_coeff': 40.0, 'cov_coeff': 2.0, 'slices_b': 256, 'delta': 0.1}
+18:10:00 [svreg_slow_whitened] epoch 1/2 train sim 0.38 reg 32.33 | valid pred 0.321 | std tok 0.437 (1.3x init) rankme tok 34.9 pool 6.9 (12.1 min)
+18:22:37   warning: SGD linear probe 1.2871 > 1.1 x ridge 0.5062; raise --linear-epochs
+18:22:38 [svreg_slow_whitened] epoch 2/2 train sim 0.3876 reg 27.94 | valid pred 0.537 | std tok 0.67 (2x init) rankme tok 30.7 pool 6.2 | pooled: linear 1.287 kNN 0.892 | flat: linear 3.559 kNN 0.896 (12.1 min)
+18:22:38 [svreg_slow_whitened] finished; results in /scratch/asv8785/am_runs_smoke_svreg_slow_whitened/svreg_slow_whitened_smoke_res224_s0
+== 2. rerun the same command: should print 'resumed ... after epoch 2' and add no epochs
+/scratch/asv8785/miniforge3/envs/amjepa/lib/python3.11/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+18:23:06 warning: no GPU found; running on CPU
+18:23:06 loading train (7, 81, 11, 224, 224) float32 (1.2 GiB) into cpu
+/scratch/asv8785/am_jepa/am_jepa.py:177: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  X[i:i + 8] = torch.from_numpy(np.ascontiguousarray(mm[i:i + 8]))
+18:23:06 loading valid (3, 81, 11, 224, 224) float32 (0.5 GiB) into cpu
+18:23:06 windows: SSL train 518 | probe fit 60 / select 10 (held-out train trajectories) | valid 222; data on cpu
+/scratch/asv8785/miniforge3/envs/amjepa/lib/python3.11/site-packages/torch/nn/modules/conv.py:730: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Convolution.cpp:1135.)
+  return F.conv3d(
+18:23:06 encoder matches the repo ConvEncoder (max |diff| 0.0e+00); embedding 128x14x14
+18:23:06 params: encoder 2.06M, predictor 0.80M; strides [2, 2, 2, 2]
+18:23:07 resumed svreg_slow_whitened_smoke_res224_s0 after epoch 2
+18:23:07 svreg_slow_whitened_smoke_res224_s0 already finished
+== 3. overrides reach the criterion
+/scratch/asv8785/miniforge3/envs/amjepa/lib/python3.11/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+18:23:15 warning: no GPU found; running on CPU
+18:23:15 loading train (7, 81, 11, 224, 224) float32 (1.2 GiB) into cpu
+/scratch/asv8785/am_jepa/am_jepa.py:177: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  X[i:i + 8] = torch.from_numpy(np.ascontiguousarray(mm[i:i + 8]))
+18:23:15 loading valid (3, 81, 11, 224, 224) float32 (0.5 GiB) into cpu
+18:23:15 windows: SSL train 518 | probe fit 60 / select 10 (held-out train trajectories) | valid 222; data on cpu
+/scratch/asv8785/miniforge3/envs/amjepa/lib/python3.11/site-packages/torch/nn/modules/conv.py:730: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Convolution.cpp:1135.)
+  return F.conv3d(
+18:23:15 encoder matches the repo ConvEncoder (max |diff| 0.0e+00); embedding 128x14x14
+18:23:15 params: encoder 2.06M, predictor 0.80M; strides [2, 2, 2, 2]
+18:23:48   warning: SGD linear probe 1.1516 > 1.1 x ridge 0.4712; raise --linear-epochs
+18:23:48 [svreg_slow_whitened] epoch 0/1 | valid pred 0.446 | std tok 0.34 (1x init) rankme tok 36.4 pool 7.2 | pooled: linear 1.152 kNN 0.628 | flat: linear 3.942 kNN 0.896
+18:23:48 [svreg_slow_whitened] 4 micro-steps x 8 per epoch, 2 optimizer steps of 16; 1 epochs; hp {'K': 2, 'lambda_s': 5.0, 'lambda_b': 10.0, 'lambda_r': 1.0, 'std_coeff': 40.0, 'cov_coeff': 2.0, 'slices_b': 256, 'delta': 0.1}
+18:36:11   warning: SGD linear probe 1.2320 > 1.1 x ridge 0.4812; raise --linear-epochs
+18:36:11 [svreg_slow_whitened] epoch 1/1 train sim 0.38 reg 31.77 | valid pred 0.32 | std tok 0.435 (1.3x init) rankme tok 34.5 pool 6.8 | pooled: linear 1.232 kNN 0.637 | flat: linear 3.345 kNN 0.896 (11.9 min)
+18:36:11 [svreg_slow_whitened] finished; results in /scratch/asv8785/am_runs_smoke_svreg_slow_whitened/svreg_slow_whitened_smoke_k2_res224_s0
+== 4. a misspelt key must fail
+ok: misspelt hyperparameter rejected
+== results
+svreg_slow_whitened_smoke_k2_res224_s0 criterion_hp {'K': 2, 'lambda_s': 5.0, 'lambda_b': 10.0, 'lambda_r': 1.0, 'std_coeff': 40.0, 'cov_coeff': 2.0, 'slices_b': 256, 'delta': 0.1}
+  epoch 0:  | share_between_trace 0.0515, slow 0.0127
+    ridge (pooled): {'alpha': 0.9423045516014099, 'zeta': 0.0, 'mean': 0.47115227580070496, 'lam': 0.01}
+  epoch 1: slow_ratio 0.8511, svreg_b_term 0.9206, slow_ratio_max 1.168, b_min_std 0.0282, r_min_std 0.4936 | share_between_trace 0.0567, slow 0.0496
+    ridge (pooled): {'alpha': 0.9624882340431213, 'zeta': 0.0, 'mean': 0.48124411702156067, 'lam': 0.01}
+svreg_slow_whitened_smoke_res224_s0 criterion_hp {'K': 4, 'lambda_s': 5.0, 'lambda_b': 10.0, 'lambda_r': 1.0, 'std_coeff': 40.0, 'cov_coeff': 2.0, 'slices_b': 256, 'delta': 0.1}
+  epoch 0:  | share_between_trace 0.0515, slow 0.0173
+    ridge (pooled): {'alpha': 0.9423045516014099, 'zeta': 0.0, 'mean': 0.47115227580070496, 'lam': 0.01}
+  epoch 1: slow_ratio 0.9571, svreg_b_term 0.9246, slow_ratio_max 1.74, b_min_std 0.01761, r_min_std 0.4936 | share_between_trace 0.0587, slow 0.0458
+  epoch 2: slow_ratio 0.6025, svreg_b_term 0.8286, slow_ratio_max 1.183, b_min_std 0.02167, r_min_std 0.5321 | share_between_trace 0.0857, slow 0.1019
+    ridge (pooled): {'alpha': 1.012497901916504, 'zeta': 0.0, 'mean': 0.506248950958252, 'lam': 0.01}
+smoke test passed
+Clean up with: rm -rf /scratch/asv8785/am_runs_smoke_svreg_slow_whitened

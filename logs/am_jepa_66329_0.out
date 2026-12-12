@@ -1,0 +1,57 @@
+Tue Dec  8 16:37:02 UTC 2026 host b-19-24 job 66329_0 criterion vicreg_slow_per_channel res 224 restart 0 hp '{"K": 4, "lambda_s": 5.0}' extra '--tag _k4_ls5 --linear-epochs 1000'
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+/scratch/asv8785/miniforge3/envs/amjepa/lib/python3.11/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+16:37:32 GPU NVIDIA A100-SXM4-40GB (40 GiB), precision bf16, torch 2.15.0+cu132
+16:37:32 loading train (175, 81, 11, 224, 224) float32 (29.1 GiB) into cpu
+/scratch/asv8785/am_jepa/am_jepa.py:179: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  X[i:i + 8] = torch.from_numpy(np.ascontiguousarray(mm[i:i + 8]))
+16:38:28 loading valid (24, 81, 11, 224, 224) float32 (4.0 GiB) into cpu
+16:38:37 windows: SSL train 12950 | probe fit 2983 / select 342 (held-out train trajectories) | valid 1776; data on cpu
+/scratch/asv8785/miniforge3/envs/amjepa/lib/python3.11/site-packages/torch/nn/modules/conv.py:730: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Convolution.cpp:1135.)
+  return F.conv3d(
+16:38:42 encoder matches the repo ConvEncoder (max |diff| 0.0e+00); embedding 128x14x14
+16:38:42 params: encoder 2.06M, predictor 0.80M; strides [2, 2, 2, 2]
+16:41:32   warning: SGD linear probe 0.2942 > 1.1 x ridge 0.2636; raise --linear-epochs
+16:42:40 [vicreg_slow_per_channel] epoch 0/30 | valid pred 0.443 | std tok 0.344 (1x init) rankme tok 69.5 pool 27.9 | pooled: linear 0.294 kNN 0.358 | flat: linear 0.855 kNN 0.768
+16:42:41 [vicreg_slow_per_channel] 1618 micro-steps x 8 per epoch, 51 optimizer steps of 256; 30 epochs; hp {'K': 4, 'lambda_s': 5.0, 'lambda_b': 1.0, 'lambda_r': 1.0, 'std_coeff': 40.0, 'cov_coeff': 2.0}
+16:43:13 [vicreg_slow_per_channel] 643 ms/micro-step -> ~17 min/epoch, ~8.7 h for the remaining 30 epochs (+ probes)
+16:59:51 [vicreg_slow_per_channel] epoch 1/30 train sim 0.506 reg 46.18 | valid pred 0.735 | std tok 0.935 (2.7x init) rankme tok 42.7 pool 12.8 (16.5 min)
+17:17:01 [vicreg_slow_per_channel] epoch 2/30 train sim 1.022 reg 16.08 | valid pred 0.714 | std tok 0.863 (2.5x init) rankme tok 72.9 pool 26.3 (16.5 min)
+17:34:10 [vicreg_slow_per_channel] epoch 3/30 train sim 1.085 reg 8.842 | valid pred 0.54 | std tok 0.821 (2.4x init) rankme tok 78.0 pool 24.3 (16.5 min)
+17:51:20 [vicreg_slow_per_channel] epoch 4/30 train sim 1.05 reg 7.453 | valid pred 0.521 | std tok 0.828 (2.4x init) rankme tok 83.7 pool 26.9 (16.5 min)
+18:11:51 [vicreg_slow_per_channel] epoch 5/30 train sim 1.037 reg 7.263 | valid pred 0.436 | std tok 0.779 (2.3x init) rankme tok 84.3 pool 29.8 | pooled: linear 0.224 kNN 0.261 | flat: linear 0.516 kNN 0.562 (16.5 min)
+18:29:01 [vicreg_slow_per_channel] epoch 6/30 train sim 1.051 reg 6.45 | valid pred 0.509 | std tok 0.788 (2.3x init) rankme tok 83.4 pool 28.8 (16.5 min)
+18:46:10 [vicreg_slow_per_channel] epoch 7/30 train sim 1.043 reg 5.721 | valid pred 0.47 | std tok 0.813 (2.4x init) rankme tok 85.3 pool 28.8 (16.5 min)
+19:03:20 [vicreg_slow_per_channel] epoch 8/30 train sim 1.023 reg 5.436 | valid pred 0.475 | std tok 0.843 (2.5x init) rankme tok 85.9 pool 29.3 (16.5 min)
+19:20:29 [vicreg_slow_per_channel] epoch 9/30 train sim 1.014 reg 5.434 | valid pred 0.437 | std tok 0.818 (2.4x init) rankme tok 88.0 pool 30.5 (16.5 min)
+19:41:06 [vicreg_slow_per_channel] epoch 10/30 train sim 1.001 reg 5.224 | valid pred 0.433 | std tok 0.84 (2.4x init) rankme tok 87.9 pool 30.4 | pooled: linear 0.236 kNN 0.273 | flat: linear 0.474 kNN 0.566 (16.5 min)
+19:58:15 [vicreg_slow_per_channel] epoch 11/30 train sim 0.9852 reg 5.139 | valid pred 0.421 | std tok 0.851 (2.5x init) rankme tok 88.3 pool 31.3 (16.5 min)
+20:15:24 [vicreg_slow_per_channel] epoch 12/30 train sim 0.9767 reg 4.998 | valid pred 0.412 | std tok 0.841 (2.4x init) rankme tok 89.0 pool 31.9 (16.5 min)
+20:32:33 [vicreg_slow_per_channel] epoch 13/30 train sim 0.9674 reg 5.025 | valid pred 0.4 | std tok 0.841 (2.4x init) rankme tok 90.9 pool 33.1 (16.5 min)
+20:49:42 [vicreg_slow_per_channel] epoch 14/30 train sim 0.9562 reg 4.942 | valid pred 0.402 | std tok 0.847 (2.5x init) rankme tok 90.3 pool 33.5 (16.5 min)
+21:10:13 [vicreg_slow_per_channel] epoch 15/30 train sim 0.9457 reg 4.761 | valid pred 0.386 | std tok 0.841 (2.4x init) rankme tok 91.4 pool 34.4 | pooled: linear 0.253 kNN 0.262 | flat: linear 0.425 kNN 0.534 (16.5 min)
+21:27:21 [vicreg_slow_per_channel] epoch 16/30 train sim 0.9384 reg 4.734 | valid pred 0.394 | std tok 0.857 (2.5x init) rankme tok 91.1 pool 33.4 (16.5 min)
+21:44:30 [vicreg_slow_per_channel] epoch 17/30 train sim 0.9337 reg 4.559 | valid pred 0.386 | std tok 0.848 (2.5x init) rankme tok 91.6 pool 34.5 (16.5 min)
+22:01:39 [vicreg_slow_per_channel] epoch 18/30 train sim 0.93 reg 4.543 | valid pred 0.391 | std tok 0.848 (2.5x init) rankme tok 91.7 pool 35.5 (16.5 min)
+22:18:47 [vicreg_slow_per_channel] epoch 19/30 train sim 0.9257 reg 4.39 | valid pred 0.374 | std tok 0.83 (2.4x init) rankme tok 91.7 pool 35.7 (16.5 min)
+22:39:14 [vicreg_slow_per_channel] epoch 20/30 train sim 0.9177 reg 4.237 | valid pred 0.386 | std tok 0.846 (2.5x init) rankme tok 92.2 pool 36.7 | pooled: linear 0.220 kNN 0.217 | flat: linear 0.394 kNN 0.547 (16.5 min)
+22:56:24 [vicreg_slow_per_channel] epoch 21/30 train sim 0.9111 reg 4.182 | valid pred 0.391 | std tok 0.858 (2.5x init) rankme tok 92.4 pool 36.8 (16.5 min)
+23:13:33 [vicreg_slow_per_channel] epoch 22/30 train sim 0.9086 reg 4.134 | valid pred 0.384 | std tok 0.844 (2.5x init) rankme tok 92.1 pool 36.7 (16.5 min)
+23:30:42 [vicreg_slow_per_channel] epoch 23/30 train sim 0.9027 reg 4.08 | valid pred 0.386 | std tok 0.855 (2.5x init) rankme tok 92.3 pool 37.2 (16.5 min)
+23:47:51 [vicreg_slow_per_channel] epoch 24/30 train sim 0.9008 reg 4.06 | valid pred 0.385 | std tok 0.851 (2.5x init) rankme tok 92.5 pool 37.1 (16.5 min)
+00:08:10 [vicreg_slow_per_channel] epoch 25/30 train sim 0.8986 reg 4.087 | valid pred 0.388 | std tok 0.856 (2.5x init) rankme tok 92.7 pool 37.0 | pooled: linear 0.226 kNN 0.226 | flat: linear 0.425 kNN 0.648 (16.5 min)
+00:25:19 [vicreg_slow_per_channel] epoch 26/30 train sim 0.8967 reg 4.015 | valid pred 0.387 | std tok 0.854 (2.5x init) rankme tok 92.6 pool 36.7 (16.5 min)
+00:42:27 [vicreg_slow_per_channel] epoch 27/30 train sim 0.896 reg 3.994 | valid pred 0.388 | std tok 0.857 (2.5x init) rankme tok 92.8 pool 36.8 (16.5 min)
+00:59:36 [vicreg_slow_per_channel] epoch 28/30 train sim 0.8945 reg 4.011 | valid pred 0.387 | std tok 0.857 (2.5x init) rankme tok 92.7 pool 36.8 (16.5 min)
+01:16:44 [vicreg_slow_per_channel] epoch 29/30 train sim 0.8935 reg 3.95 | valid pred 0.387 | std tok 0.858 (2.5x init) rankme tok 92.7 pool 36.8 (16.5 min)
+01:37:03 [vicreg_slow_per_channel] epoch 30/30 train sim 0.8937 reg 3.953 | valid pred 0.387 | std tok 0.858 (2.5x init) rankme tok 92.7 pool 36.7 | pooled: linear 0.224 kNN 0.230 | flat: linear 0.415 kNN 0.636 (16.5 min)
+01:37:03 [vicreg_slow_per_channel] finished; results in /scratch/asv8785/am_runs/vicreg_slow_per_channel_k4_ls5_res224_s0
+01:37:03 loading test (26, 81, 11, 224, 224) float32 (4.3 GiB) into cpu
+01:37:14 vicreg_slow_per_channel_k4_ls5_res224_s0: probing the untrained encoder (seed 0) on test
+01:39:21 vicreg_slow_per_channel_k4_ls5_res224_s0: probing the trained encoder (epoch 30) on test
+01:41:28 vicreg_slow_per_channel_k4_ls5_res224_s0 TEST pooled ridge  alpha 0.076 -> 0.054 | zeta 0.495 -> 0.340 | mean 0.285 -> 0.197  (untrained -> trained)
+01:41:28 vicreg_slow_per_channel_k4_ls5_res224_s0 TEST pooled linear alpha 0.069 -> 0.055 | zeta 0.561 -> 0.349 | mean 0.315 -> 0.202  (untrained -> trained)
+01:41:28 vicreg_slow_per_channel_k4_ls5_res224_s0 TEST pooled knn    alpha 0.086 -> 0.045 | zeta 0.780 -> 0.450 | mean 0.433 -> 0.248  (untrained -> trained)
+01:41:28 wrote /scratch/asv8785/am_runs/vicreg_slow_per_channel_k4_ls5_res224_s0/test_eval.json

@@ -1,0 +1,101 @@
+Fri Dec 11 20:04:41 UTC 2026 host b-19-199 job 73402 -> /scratch/asv8785/am_embeddings  extra ''
+/scratch/asv8785/miniforge3/envs/amjepa/lib/python3.11/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+20:05:19 10 runs: mine_k4_res224_s0, none_res224_s0, svreg_res224_s0, svreg_slow_whitened_k4_res224_s0, vicreg_res224_s0, vicreg_slow_per_channel_k4_ls5_res224_s0, vicreg_slow_per_channel_k4_ls5_res224_s1, vicreg_slow_per_channel_k4_res224_s0, vicreg_slow_per_channel_k6_ls5_res224_s0, vicreg_slow_per_channel_mb16test_res224_s0
+20:05:22 GPU NVIDIA A100-SXM4-40GB (40 GiB), precision fp32, torch 2.15.0+cu132
+20:05:22 loading train (175, 81, 11, 224, 224) float32 (29.1 GiB) into cpu
+/scratch/asv8785/am_jepa/am_jepa.py:179: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  X[i:i + 8] = torch.from_numpy(np.ascontiguousarray(mm[i:i + 8]))
+20:06:15 loading valid (24, 81, 11, 224, 224) float32 (4.0 GiB) into cpu
+20:06:24 windows: SSL train 12950 | probe fit 2983 / select 342 (held-out train trajectories) | valid 1776; data on cpu
+20:06:24 loading test (26, 81, 11, 224, 224) float32 (4.3 GiB) into cpu
+/scratch/asv8785/miniforge3/envs/amjepa/lib/python3.11/site-packages/torch/nn/modules/conv.py:730: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Convolution.cpp:1135.)
+  return F.conv3d(
+20:06:39 encoder matches the repo ConvEncoder (max |diff| 0.0e+00); embedding 128x14x14
+20:06:39 params: encoder 2.06M, predictor 0.80M; strides [2, 2, 2, 2]
+20:06:39 mine_k4_res224_s0: exporting the trained encoder -> mine_k4_res224_s0.npz
+20:09:23   train: 12950 windows x 128 dims
+20:09:47   val: 1776 windows x 128 dims
+20:10:12   test: 1924 windows x 128 dims
+20:10:12 wrote /scratch/asv8785/am_embeddings/mine_k4_res224_s0.npz
+20:10:12 mine_k4_res224_s0: exporting the untrained encoder -> untrained_s0.npz
+20:12:55   train: 12950 windows x 128 dims
+20:13:17   val: 1776 windows x 128 dims
+20:13:41   test: 1924 windows x 128 dims
+20:13:42 wrote /scratch/asv8785/am_embeddings/untrained_s0.npz
+20:13:42 none_res224_s0: exporting the trained encoder -> none_res224_s0.npz
+20:16:25   train: 12950 windows x 128 dims
+20:16:48   val: 1776 windows x 128 dims
+20:17:12   test: 1924 windows x 128 dims
+20:17:12 wrote /scratch/asv8785/am_embeddings/none_res224_s0.npz
+20:17:13 svreg_res224_s0: exporting the trained encoder -> svreg_res224_s0.npz
+20:19:56   train: 12950 windows x 128 dims
+20:20:18   val: 1776 windows x 128 dims
+20:20:43   test: 1924 windows x 128 dims
+20:20:43 wrote /scratch/asv8785/am_embeddings/svreg_res224_s0.npz
+20:20:44 svreg_slow_whitened_k4_res224_s0: exporting the trained encoder -> svreg_slow_whitened_k4_res224_s0.npz
+20:23:27   train: 12950 windows x 128 dims
+20:23:49   val: 1776 windows x 128 dims
+20:24:14   test: 1924 windows x 128 dims
+20:24:14 wrote /scratch/asv8785/am_embeddings/svreg_slow_whitened_k4_res224_s0.npz
+20:24:15 vicreg_res224_s0: exporting the trained encoder -> vicreg_res224_s0.npz
+20:26:58   train: 12950 windows x 128 dims
+20:27:21   val: 1776 windows x 128 dims
+20:27:45   test: 1924 windows x 128 dims
+20:27:45 wrote /scratch/asv8785/am_embeddings/vicreg_res224_s0.npz
+20:27:46 vicreg_slow_per_channel_k4_ls5_res224_s0: exporting the trained encoder -> vicreg_slow_per_channel_k4_ls5_res224_s0.npz
+20:30:30   train: 12950 windows x 128 dims
+20:30:52   val: 1776 windows x 128 dims
+20:31:16   test: 1924 windows x 128 dims
+20:31:16 wrote /scratch/asv8785/am_embeddings/vicreg_slow_per_channel_k4_ls5_res224_s0.npz
+20:31:17 warning: vicreg_slow_per_channel_k4_ls5_res224_s1 is not finished (epoch 11/30); exporting its latest weights
+20:31:17 loading train (175, 81, 11, 224, 224) float32 (29.1 GiB) into cpu
+20:32:11 loading valid (24, 81, 11, 224, 224) float32 (4.0 GiB) into cpu
+20:32:20 windows: SSL train 12950 | probe fit 2983 / select 342 (held-out train trajectories) | valid 1776; data on cpu
+20:32:20 loading test (26, 81, 11, 224, 224) float32 (4.3 GiB) into cpu
+20:32:31 encoder matches the repo ConvEncoder (max |diff| 0.0e+00); embedding 128x14x14
+20:32:31 params: encoder 2.06M, predictor 0.80M; strides [2, 2, 2, 2]
+20:32:31 vicreg_slow_per_channel_k4_ls5_res224_s1: exporting the trained encoder -> vicreg_slow_per_channel_k4_ls5_res224_s1.npz
+20:35:14   train: 12950 windows x 128 dims
+20:35:36   val: 1776 windows x 128 dims
+20:36:01   test: 1924 windows x 128 dims
+20:36:01 wrote /scratch/asv8785/am_embeddings/vicreg_slow_per_channel_k4_ls5_res224_s1.npz
+20:36:01 vicreg_slow_per_channel_k4_ls5_res224_s1: exporting the untrained encoder -> untrained_s1.npz
+20:38:45   train: 12950 windows x 128 dims
+20:39:07   val: 1776 windows x 128 dims
+20:39:31   test: 1924 windows x 128 dims
+20:39:32 wrote /scratch/asv8785/am_embeddings/untrained_s1.npz
+20:39:32 loading train (175, 81, 11, 224, 224) float32 (29.1 GiB) into cpu
+20:40:37 loading valid (24, 81, 11, 224, 224) float32 (4.0 GiB) into cpu
+20:40:48 windows: SSL train 12950 | probe fit 2983 / select 342 (held-out train trajectories) | valid 1776; data on cpu
+20:40:50 loading test (26, 81, 11, 224, 224) float32 (4.3 GiB) into cpu
+20:41:01 encoder matches the repo ConvEncoder (max |diff| 0.0e+00); embedding 128x14x14
+20:41:01 params: encoder 2.06M, predictor 0.80M; strides [2, 2, 2, 2]
+20:41:01 vicreg_slow_per_channel_k4_res224_s0: exporting the trained encoder -> vicreg_slow_per_channel_k4_res224_s0.npz
+20:43:45   train: 12950 windows x 128 dims
+20:44:07   val: 1776 windows x 128 dims
+20:44:31   test: 1924 windows x 128 dims
+20:44:31 wrote /scratch/asv8785/am_embeddings/vicreg_slow_per_channel_k4_res224_s0.npz
+20:44:32 vicreg_slow_per_channel_k6_ls5_res224_s0: exporting the trained encoder -> vicreg_slow_per_channel_k6_ls5_res224_s0.npz
+20:47:17   train: 12950 windows x 128 dims
+20:47:39   val: 1776 windows x 128 dims
+20:48:04   test: 1924 windows x 128 dims
+20:48:04 wrote /scratch/asv8785/am_embeddings/vicreg_slow_per_channel_k6_ls5_res224_s0.npz
+20:48:04 vicreg_slow_per_channel_mb16test_res224_s0: exporting the trained encoder -> vicreg_slow_per_channel_mb16test_res224_s0.npz
+20:50:48   train: 12950 windows x 128 dims
+20:51:11   val: 1776 windows x 128 dims
+20:51:35   test: 1924 windows x 128 dims
+20:51:35 wrote /scratch/asv8785/am_embeddings/vicreg_slow_per_channel_mb16test_res224_s0.npz
+total 142896
+-rw-r--r--. 1 asv8785 asv8785 12190290 Dec 11 20:10 mine_k4_res224_s0.npz
+-rw-r--r--. 1 asv8785 asv8785 12190290 Dec 11 20:17 none_res224_s0.npz
+-rw-r--r--. 1 asv8785 asv8785 12190290 Dec 11 20:20 svreg_res224_s0.npz
+-rw-r--r--. 1 asv8785 asv8785 12190290 Dec 11 20:24 svreg_slow_whitened_k4_res224_s0.npz
+-rw-r--r--. 1 asv8785 asv8785 12190290 Dec 11 20:13 untrained_s0.npz
+-rw-r--r--. 1 asv8785 asv8785 12190290 Dec 11 20:39 untrained_s1.npz
+-rw-r--r--. 1 asv8785 asv8785 12190290 Dec 11 20:27 vicreg_res224_s0.npz
+-rw-r--r--. 1 asv8785 asv8785 12190290 Dec 11 20:31 vicreg_slow_per_channel_k4_ls5_res224_s0.npz
+-rw-r--r--. 1 asv8785 asv8785 12190290 Dec 11 20:36 vicreg_slow_per_channel_k4_ls5_res224_s1.npz
+-rw-r--r--. 1 asv8785 asv8785 12190290 Dec 11 20:44 vicreg_slow_per_channel_k4_res224_s0.npz
+-rw-r--r--. 1 asv8785 asv8785 12190290 Dec 11 20:48 vicreg_slow_per_channel_k6_ls5_res224_s0.npz
+-rw-r--r--. 1 asv8785 asv8785 12190290 Dec 11 20:51 vicreg_slow_per_channel_mb16test_res224_s0.npz

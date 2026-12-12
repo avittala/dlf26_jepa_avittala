@@ -1,0 +1,33 @@
+03:36:54 test: 21 files, 26 trajectories, T=81, C=11, 256x256 -> 224x224 (bilinear), float32: 4.3 GiB
+03:37:02 [test] 1/21 active_matter_L_10.0_zeta_1.0_alpha_-1.0.hdf5 (9s)
+03:37:06 [test] 2/21 active_matter_L_10.0_zeta_1.0_alpha_-2.0.hdf5 (13s)
+03:37:10 [test] 3/21 active_matter_L_10.0_zeta_11.0_alpha_-1.0.hdf5 (16s)
+03:37:13 [test] 4/21 active_matter_L_10.0_zeta_11.0_alpha_-2.0.hdf5 (19s)
+03:37:19 [test] 5/21 active_matter_L_10.0_zeta_11.0_alpha_-3.0.hdf5 (25s)
+03:37:22 [test] 6/21 active_matter_L_10.0_zeta_11.0_alpha_-4.0.hdf5 (29s)
+03:37:26 [test] 7/21 active_matter_L_10.0_zeta_13.0_alpha_-1.0.hdf5 (32s)
+03:37:30 [test] 8/21 active_matter_L_10.0_zeta_13.0_alpha_-5.0.hdf5 (36s)
+03:37:33 [test] 9/21 active_matter_L_10.0_zeta_15.0_alpha_-2.0.hdf5 (40s)
+03:37:38 [test] 10/21 active_matter_L_10.0_zeta_15.0_alpha_-5.0.hdf5 (44s)
+03:37:53 [test] 11/21 active_matter_L_10.0_zeta_17.0_alpha_-3.0.hdf5 (59s)
+03:37:57 [test] 12/21 active_matter_L_10.0_zeta_17.0_alpha_-4.0.hdf5 (63s)
+03:38:03 [test] 13/21 active_matter_L_10.0_zeta_3.0_alpha_-3.0.hdf5 (69s)
+03:38:07 [test] 14/21 active_matter_L_10.0_zeta_3.0_alpha_-4.0.hdf5 (73s)
+03:38:10 [test] 15/21 active_matter_L_10.0_zeta_5.0_alpha_-2.0.hdf5 (76s)
+03:38:16 [test] 16/21 active_matter_L_10.0_zeta_5.0_alpha_-3.0.hdf5 (82s)
+03:38:24 [test] 17/21 active_matter_L_10.0_zeta_5.0_alpha_-5.0.hdf5 (90s)
+03:38:29 [test] 18/21 active_matter_L_10.0_zeta_7.0_alpha_-2.0.hdf5 (95s)
+03:38:33 [test] 19/21 active_matter_L_10.0_zeta_7.0_alpha_-5.0.hdf5 (99s)
+03:38:36 [test] 20/21 active_matter_L_10.0_zeta_9.0_alpha_-3.0.hdf5 (102s)
+03:38:40 [test] 21/21 active_matter_L_10.0_zeta_9.0_alpha_-4.0.hdf5 (106s)
+Found 1924 examples
+Physical params: {'active_matter_L_10.0_zeta_1.0_alpha_-1.0.hdf5': [np.float32(-1.0), np.float32(1.0)], 'active_matter_L_10.0_zeta_1.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(1.0)], 'active_matter_L_10.0_zeta_11.0_alpha_-1.0.hdf5': [np.float32(-1.0), np.float32(11.0)], 'active_matter_L_10.0_zeta_11.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(11.0)], 'active_matter_L_10.0_zeta_11.0_alpha_-3.0.hdf5': [np.float32(-3.0), np.float32(11.0)], 'active_matter_L_10.0_zeta_11.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(11.0)], 'active_matter_L_10.0_zeta_13.0_alpha_-1.0.hdf5': [np.float32(-1.0), np.float32(13.0)], 'active_matter_L_10.0_zeta_13.0_alpha_-5.0.hdf5': [np.float32(-5.0), np.float32(13.0)], 'active_matter_L_10.0_zeta_15.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(15.0)], 'active_matter_L_10.0_zeta_15.0_alpha_-5.0.hdf5': [np.float32(-5.0), np.float32(15.0)], 'active_matter_L_10.0_zeta_17.0_alpha_-3.0.hdf5': [np.float32(-3.0), np.float32(17.0)], 'active_matter_L_10.0_zeta_17.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(17.0)], 'active_matter_L_10.0_zeta_3.0_alpha_-3.0.hdf5': [np.float32(-3.0), np.float32(3.0)], 'active_matter_L_10.0_zeta_3.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(3.0)], 'active_matter_L_10.0_zeta_5.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(5.0)], 'active_matter_L_10.0_zeta_5.0_alpha_-3.0.hdf5': [np.float32(-3.0), np.float32(5.0)], 'active_matter_L_10.0_zeta_5.0_alpha_-5.0.hdf5': [np.float32(-5.0), np.float32(5.0)], 'active_matter_L_10.0_zeta_7.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(7.0)], 'active_matter_L_10.0_zeta_7.0_alpha_-5.0.hdf5': [np.float32(-5.0), np.float32(7.0)], 'active_matter_L_10.0_zeta_9.0_alpha_-3.0.hdf5': [np.float32(-3.0), np.float32(9.0)], 'active_matter_L_10.0_zeta_9.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(9.0)]}
+03:38:46   test: matches the repo loader on 3 windows (max rel diff 2.3e-07), labels match
+03:38:46 test: wrote /scratch/asv8785/am_cache/res224/test.npy
+total 38G
+-rw-r--r--. 1 asv8785 asv8785 2.1K Dec  8 03:38 test.json
+-rw-r--r--. 1 asv8785 asv8785 4.4G Dec  8 03:38 test.npy
+-rw-r--r--. 1 asv8785 asv8785  12K Dec  3 00:31 train.json
+-rw-r--r--. 1 asv8785 asv8785  30G Dec  3 00:31 train.npy
+-rw-r--r--. 1 asv8785 asv8785 2.0K Dec  3 00:33 valid.json
+-rw-r--r--. 1 asv8785 asv8785 4.0G Dec  3 00:33 valid.npy

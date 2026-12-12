@@ -1,0 +1,30 @@
+Thu Dec 10 04:47:52 UTC 2026 host b-19-199 job 70560 runs: vicreg_slow_per_channel_k4_ls5_res224_s0
+/scratch/asv8785/miniforge3/envs/amjepa/lib/python3.11/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+04:48:32 GPU NVIDIA A100-SXM4-40GB (40 GiB), precision bf16, torch 2.15.0+cu132
+04:48:32 loading train (175, 81, 11, 224, 224) float32 (29.1 GiB) into cpu
+/scratch/asv8785/am_jepa/am_jepa.py:179: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  X[i:i + 8] = torch.from_numpy(np.ascontiguousarray(mm[i:i + 8]))
+04:49:31 loading valid (24, 81, 11, 224, 224) float32 (4.0 GiB) into cpu
+04:49:40 windows: SSL train 12950 | probe fit 2983 / select 342 (held-out train trajectories) | valid 1776; data on cpu
+04:49:40 loading test (26, 81, 11, 224, 224) float32 (4.3 GiB) into cpu
+/scratch/asv8785/miniforge3/envs/amjepa/lib/python3.11/site-packages/torch/nn/modules/conv.py:730: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Convolution.cpp:1135.)
+  return F.conv3d(
+04:49:55 encoder matches the repo ConvEncoder (max |diff| 0.0e+00); embedding 128x14x14
+04:49:55 params: encoder 2.06M, predictor 0.80M; strides [2, 2, 2, 2]
+04:49:55 vicreg_slow_per_channel_k4_ls5_res224_s0: epoch 30, K = 4; embedding train (fit + held-out) and valid, test
+04:51:29 wrote /scratch/asv8785/am_runs/vicreg_slow_per_channel_k4_ls5_res224_s0/channel_subsets.json
+
+=== vicreg_slow_per_channel_k4_ls5_res224_s0, valid split: MSE on z-scored targets (lower is better) ===
+subset        dims |  ridge a  ridge z ridge mean |    kNN a    kNN z  kNN mean
+slow             4 |    0.172    0.674      0.423 |    0.075    0.479     0.277
+rand_rest        4 |    0.386    0.824      0.605 |    0.179    0.699     0.439  (+/- 0.075 / 0.054 over draws)
+rest           124 |    0.050    0.395      0.222 |    0.036    0.398     0.217
+all            128 |    0.047    0.391      0.219 |    0.038    0.423     0.230
+
+=== vicreg_slow_per_channel_k4_ls5_res224_s0, test split: MSE on z-scored targets (lower is better) ===
+subset        dims |  ridge a  ridge z ridge mean |    kNN a    kNN z  kNN mean
+slow             4 |    0.201    0.626      0.414 |    0.065    0.396     0.230
+rand_rest        4 |    0.343    0.918      0.631 |    0.207    0.746     0.477  (+/- 0.060 / 0.049 over draws)
+rest           124 |    0.055    0.341      0.198 |    0.041    0.433     0.237
+all            128 |    0.054    0.340      0.197 |    0.045    0.451     0.248

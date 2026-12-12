@@ -11,7 +11,9 @@ Defaults reproduce configs/train_activematter_fall26.yaml from the course repo: 
 at every start frame, 224x224 inputs (bilinear 256->224, as the repo's loader does), dims [16,32,64,128,128],
 res blocks [3,3,3,9,3], 30 epochs, micro-batch 8 accumulated to 256, AdamW lr 1e-3 / wd 0.05, 2 warmup
 epochs then cosine to 1e-6, prediction-loss weight 2, VICReg std 40 / cov 2, SIGReg weight 1 with 1024 slices,
-input noise std 1.0. Only the train and valid splits are used; the test split is never downloaded.
+input noise std 1.0. Training, probe fitting and model diagnostics use only train and valid. After the last epoch,
+train also scores the probes on the test split (untrained vs trained encoder -> <run>/test_eval.json), if that split
+has been cached (build-cache --splits test); nothing is ever fit or selected on test.
 
 Evaluation (course protocol): frozen encoder, no input noise; alpha and zeta z-scored with fixed grid constants;
 (1) one nn.Linear trained with MSE and (2) kNN regression, on mean-pooled (128-d) and flattened (D*h*w) features.
@@ -701,7 +703,8 @@ def cmd_train(a):
     tr = S["train"]
 
     cfg = {k: v for k, v in vars(a).items() if k not in ("cmd", "func", "threads", "repo_dir", "cache", "runs",
-                                                          "data_device", "diag_windows", "ckpt_every_min", "keep_every")}
+                                                          "data_device", "diag_windows", "ckpt_every_min", "keep_every",
+                                                          "test_eval", "test_window_stride", "test_also_valid", "test_flat")}
     cfg["criterion_hp"] = {k: list(v) if isinstance(v, tuple) else v for k, v in hp.items()}
     cfg = json.loads(json.dumps(cfg))
     a.slow_K = int(hp["K"]) if "K" in hp else 0                # slow-channel criteria; diagnostics only, not in cfg
@@ -734,7 +737,9 @@ def cmd_train(a):
             torch.cuda.set_rng_state(ck["cuda_rng"])
         log(f"resumed {run_dir.name} after epoch {start}" + (f", micro-step {mid['j']} of epoch {start + 1}" if mid else ""))
     if start >= a.epochs:
-        log(f"{run_dir.name} already finished"); return
+        log(f"{run_dir.name} already finished")
+        maybe_test_eval(run_dir, enc, pred, build, S, a, cfg, start, data_dev, device, amp_dtype)
+        return
 
     def save(epoch, mid=None, ms=None):
         # mid: state inside an unfinished epoch, saved at an optimizer-step boundary (W order, next micro-step, sums)
@@ -832,6 +837,110 @@ def cmd_train(a):
             rec["probe"] = probe(enc, pred, S, a, device, amp_dtype)
         history.append(rec); report(rec); save(epoch + 1)
     log(f"[{a.criterion}] finished; results in {run_dir}")
+    maybe_test_eval(run_dir, enc, pred, build, S, a, cfg, a.epochs, data_dev, device, amp_dtype)
+
+
+# ============================================================ test-set evaluation (end of training)
+TEST_ARCH_KEYS = ["seed", "dims", "num_res_blocks", "res", "out_hw", "num_frames"]
+TEST_DATA_KEYS = ["res", "seed", "probe_holdout_frac", "probe_window_stride", "num_frames", "window_stride"]
+
+
+def attach_test_split(S, a, data_dev, stride=1):
+    """Load the cached test split next to train/valid. Returns False (and changes nothing) if it is not cached."""
+    cache_dir = Path(a.cache) / f"res{a.res}"
+    if not (cache_dir / "test.npy").exists():
+        return False
+    if "test" not in S:
+        dev = data_dev
+        if data_dev.type == "cuda":                                  # keep it off the GPU if it would not fit comfortably
+            need = np.load(cache_dir / "test.npy", mmap_mode="r").nbytes
+            if need > 0.5 * torch.cuda.mem_get_info()[0]:
+                dev = torch.device("cpu")
+        S["test"] = Split(cache_dir, "test", dev)
+    S["W_test"] = S["test"].windows(range(S["test"].X.shape[0]), stride, a.num_frames)
+    S["W_valid"] = S["W_val"]
+    return True
+
+
+def probe_splits(enc, pred, S, a, device, amp_dtype, splits, flat=False):
+    """Course probes fit on train (W_fit), hyperparameters chosen on held-out train (W_sel), scored on each split."""
+    emb = lambda split, W: embed(enc, pred, split, W, a.num_frames, device, amp_dtype, keep_flat=flat)[:2]
+    pf, ff = emb(S["train"], S["W_fit"])
+    ps, fs = emb(S["train"], S["W_sel"])
+    yfit, ysel = S["train"].y[S["W_fit"][:, 0]], S["train"].y[S["W_sel"][:, 0]]
+    out = {}
+    for name in splits:
+        pe, fe = emb(S[name], S[f"W_{name}"])
+        ye = S[name].y[S[f"W_{name}"][:, 0]]
+        out[name] = {"pooled": probe_features(pf, ps, pe, yfit, ysel, ye, a, device, with_ridge=True)}
+        if flat:
+            out[name]["flat"] = probe_features(ff, fs, fe, yfit, ysel, ye, a, device, with_ridge=False)
+    return out
+
+
+def test_settings(a):
+    return {"linear_epochs": a.linear_epochs, "test_window_stride": a.test_window_stride,
+            "also_valid": a.test_also_valid, "flat": a.test_flat}
+
+
+def test_eval_done(run_dir, settings):
+    f = Path(run_dir) / "test_eval.json"
+    return f.exists() and json.loads(f.read_text()).get("settings") == settings
+
+
+def test_eval(run_dir, enc, pred, build, S, a, cfg, final_epoch, finished, device, amp_dtype):
+    """Probe the untrained encoder (rebuilt from the run's seed) and the given trained encoder on the test split.
+    Writes <run_dir>/test_eval.json. The untrained result is shared through <runs>/_test_eval_init.json, since it is
+    identical for runs with the same architecture, seed, data split and probe settings."""
+    run_dir = Path(run_dir)
+    settings = test_settings(a)
+    splits = ["test"] + (["valid"] if a.test_also_valid else [])
+    arch = json.dumps({k: cfg.get(k) for k in TEST_ARCH_KEYS}, sort_keys=True)
+    data = json.dumps({k: cfg.get(k) for k in TEST_DATA_KEYS}, sort_keys=True)
+    key = json.dumps({"arch": arch, "data": data, "settings": settings, "wd": cfg["wd_grid"], "k": cfg["k_grid"]},
+                     sort_keys=True)
+    cache_file = run_dir.parent / "_test_eval_init.json"
+    read_cache = lambda: json.loads(cache_file.read_text()) if cache_file.exists() else {}
+    cache = read_cache()
+    if key in cache:
+        log(f"{run_dir.name}: untrained-encoder test results reused from {cache_file.name}")
+        init_res = cache[key]
+    else:
+        log(f"{run_dir.name}: probing the untrained encoder (seed {cfg['seed']}) on {', '.join(splits)}")
+        e0, p0 = build(cfg["seed"])                                  # same seed as training -> same initial weights
+        init_res = probe_splits(e0, p0, S, a, device, amp_dtype, splits, a.test_flat)
+        del e0, p0
+        cache = read_cache(); cache[key] = init_res                  # re-read: another run may have written meanwhile
+        tmp = cache_file.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(cache, indent=1)); os.replace(tmp, cache_file)
+    log(f"{run_dir.name}: probing the trained encoder (epoch {final_epoch}) on {', '.join(splits)}")
+    final_res = probe_splits(enc, pred, S, a, device, amp_dtype, splits, a.test_flat)
+    rec = {"run": run_dir.name, "criterion": cfg["criterion"], "criterion_hp": cfg.get("criterion_hp"),
+           "final_epoch": final_epoch, "finished": finished, "settings": settings,
+           "n_test_windows": len(S["W_test"]), "init": init_res, "final": final_res}
+    (run_dir / "test_eval.json").write_text(json.dumps(rec, indent=1))
+    for probe_name in ["ridge", "linear", "knn"]:
+        i, f = init_res["test"]["pooled"][probe_name], final_res["test"]["pooled"][probe_name]
+        log(f"{run_dir.name} TEST pooled {probe_name:6s} alpha {i['alpha']:.3f} -> {f['alpha']:.3f} | "
+            f"zeta {i['zeta']:.3f} -> {f['zeta']:.3f} | mean {i['mean']:.3f} -> {f['mean']:.3f}  (untrained -> trained)")
+    log(f"wrote {run_dir / 'test_eval.json'}")
+    return rec
+
+
+def maybe_test_eval(run_dir, enc, pred, build, S, a, cfg, final_epoch, data_dev, device, amp_dtype):
+    """End-of-training hook: skip if disabled, already done with the same settings, or the test split is not cached."""
+    if not a.test_eval:
+        return
+    if test_eval_done(run_dir, test_settings(a)):
+        log(f"{Path(run_dir).name}: test_eval.json already exists with the same settings")
+        return
+    if not attach_test_split(S, a, data_dev, a.test_window_stride):
+        log(f"warning: no test split in {Path(a.cache) / f'res{a.res}'}; skipping the test evaluation. Build it with "
+            f"`SPLITS=test sbatch slurm/build_cache.sbatch`, then resubmit this run (it will only do the test evaluation)")
+        return
+    for sig in (signal.SIGTERM, signal.SIGUSR1):                    # nothing to checkpoint now: exit promptly if signalled
+        signal.signal(sig, signal.SIG_DFL)
+    test_eval(run_dir, enc, pred, build, S, a, cfg, final_epoch, True, device, amp_dtype)
 
 
 # ============================================================ evaluate (any checkpoints, e.g. from the course repo)
@@ -969,6 +1078,13 @@ def main():
     t.add_argument("--diag-windows", type=int, default=2048)
     t.add_argument("--max-steps-per-epoch", type=int, default=0, help="cap micro-steps per epoch (smoke tests; 0 = all)")
     t.add_argument("--ckpt-every-min", type=float, default=15, help="also checkpoint inside an epoch every N minutes")
+    t.add_argument("--test-eval", action=argparse.BooleanOptionalAction, default=True,
+                   help="after the last epoch, probe the untrained and trained encoder on the test split "
+                        "(writes test_eval.json; skipped with a warning if the test split is not cached)")
+    t.add_argument("--test-window-stride", type=int, default=1, help="1 = every test window (like valid)")
+    t.add_argument("--test-also-valid", action=argparse.BooleanOptionalAction, default=False,
+                   help="in the test evaluation, also score the same probes on valid")
+    t.add_argument("--test-flat", action="store_true", help="in the test evaluation, also probe flattened features")
     t.add_argument("--keep-every", type=int, default=5, help="also keep encoder/predictor weights every N epochs (0 = off)")
     t.add_argument("--cudnn-benchmark", action=argparse.BooleanOptionalAction, default=True)
     t.add_argument("--threads", type=int, default=int(os.environ.get("SLURM_CPUS_PER_TASK", 8)))

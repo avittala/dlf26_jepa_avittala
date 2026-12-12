@@ -1,0 +1,42 @@
+Thu Dec 10 17:46:00 UTC 2026 host b-19-205 job 71715 runs: vicreg_slow_per_channel_k4_ls5_res224_s0
+/scratch/asv8785/miniforge3/envs/amjepa/lib/python3.11/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+17:46:43 GPU NVIDIA A100-SXM4-40GB (40 GiB), precision bf16, torch 2.15.0+cu132
+17:46:43 loading train (175, 81, 11, 224, 224) float32 (29.1 GiB) into cpu
+/scratch/asv8785/am_jepa/am_jepa.py:179: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  X[i:i + 8] = torch.from_numpy(np.ascontiguousarray(mm[i:i + 8]))
+17:47:46 loading valid (24, 81, 11, 224, 224) float32 (4.0 GiB) into cpu
+17:47:56 windows: SSL train 12950 | probe fit 2983 / select 342 (held-out train trajectories) | valid 1776; data on cpu
+17:47:56 loading test (26, 81, 11, 224, 224) float32 (4.3 GiB) into cpu
+/scratch/asv8785/miniforge3/envs/amjepa/lib/python3.11/site-packages/torch/nn/modules/conv.py:730: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Convolution.cpp:1135.)
+  return F.conv3d(
+17:48:13 encoder matches the repo ConvEncoder (max |diff| 0.0e+00); embedding 128x14x14
+17:48:13 params: encoder 2.06M, predictor 0.80M; strides [2, 2, 2, 2]
+17:48:13 vicreg_slow_per_channel_k4_ls5_res224_s0: epoch 30, K = 4; embedding train (fit + held-out) and valid, test
+17:50:10 wrote /scratch/asv8785/am_runs/vicreg_slow_per_channel_k4_ls5_res224_s0/channel_subsets.json
+
+=== vicreg_slow_per_channel_k4_ls5_res224_s0, valid split: MSE on z-scored targets (lower is better) ===
+subset        dims |  ridge a  ridge z ridge mean |    kNN a    kNN z  kNN mean
+slow             4 |    0.172    0.674      0.423 |    0.075    0.479     0.277
+rand_rest        4 |    0.386    0.824      0.605 |    0.179    0.699     0.439  (+/- 0.075 / 0.054 over draws)
+rest           124 |    0.050    0.395      0.222 |    0.036    0.398     0.217
+all            128 |    0.047    0.391      0.219 |    0.038    0.422     0.230
+
+=== vicreg_slow_per_channel_k4_ls5_res224_s0, test split: MSE on z-scored targets (lower is better) ===
+subset        dims |  ridge a  ridge z ridge mean |    kNN a    kNN z  kNN mean
+slow             4 |    0.201    0.626      0.414 |    0.065    0.396     0.230
+rand_rest        4 |    0.343    0.918      0.631 |    0.207    0.746     0.476  (+/- 0.060 / 0.050 over draws)
+rest           124 |    0.055    0.341      0.198 |    0.041    0.433     0.237
+all            128 |    0.054    0.340      0.197 |    0.045    0.450     0.247
+
+=== share of each channel group's token variance (sums over channels; positional split-half = noise-free) ===
+split            subset | positional pos. split-half between-window content-spatial
+valid            slow   |      0.007           0.004          0.496           0.497
+valid            rest   |      0.037           0.033          0.053           0.910
+valid            all    |      0.036           0.032          0.069           0.895
+test             slow   |      0.007           0.004          0.512           0.482
+test             rest   |      0.038           0.034          0.058           0.904
+test             all    |      0.037           0.032          0.075           0.889
+valid_untrained  slow   |      0.031           0.026          0.016           0.953
+valid_untrained  rest   |      0.029           0.025          0.035           0.936
+valid_untrained  all    |      0.029           0.025          0.034           0.937

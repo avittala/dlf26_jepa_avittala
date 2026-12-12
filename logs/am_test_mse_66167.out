@@ -1,0 +1,59 @@
+Tue Dec  8 15:57:36 UTC 2026 host b-19-44 job 66167 extra ''
+/scratch/asv8785/miniforge3/envs/amjepa/lib/python3.11/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+15:58:12 6 runs: mine_k4_res224_s0, none_res224_s0, svreg_res224_s0, svreg_slow_whitened_k4_res224_s0, vicreg_res224_s0, vicreg_slow_per_channel_k4_res224_s0
+15:58:15 GPU NVIDIA A100-SXM4-40GB (40 GiB), precision bf16, torch 2.15.0+cu132
+15:58:15 loading train (175, 81, 11, 224, 224) float32 (29.1 GiB) into cpu
+/scratch/asv8785/am_jepa/am_jepa.py:177: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  X[i:i + 8] = torch.from_numpy(np.ascontiguousarray(mm[i:i + 8]))
+15:59:10 loading valid (24, 81, 11, 224, 224) float32 (4.0 GiB) into cpu
+15:59:19 windows: SSL train 12950 | probe fit 2983 / select 342 (held-out train trajectories) | valid 1776; data on cpu
+15:59:19 loading test (26, 81, 11, 224, 224) float32 (4.3 GiB) into cpu
+15:59:28 test: 26 trajectories, 1924 windows
+/scratch/asv8785/miniforge3/envs/amjepa/lib/python3.11/site-packages/torch/nn/modules/conv.py:730: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Convolution.cpp:1135.)
+  return F.conv3d(
+15:59:33 encoder matches the repo ConvEncoder (max |diff| 0.0e+00); embedding 128x14x14
+15:59:33 params: encoder 2.06M, predictor 0.80M; strides [2, 2, 2, 2]
+15:59:33 mine_k4_res224_s0: probing the untrained encoder (seed 0)
+16:03:22   warning: SGD linear probe 0.2942 > 1.1 x ridge 0.2637; raise --linear-epochs
+16:03:22 mine_k4_res224_s0: probing the trained encoder (epoch 30)
+16:05:37   warning: SGD linear probe 0.4438 > 1.1 x ridge 0.2659; raise --linear-epochs
+16:07:09   warning: SGD linear probe 0.4389 > 1.1 x ridge 0.2531; raise --linear-epochs
+16:07:09 mine_k4_res224_s0: test pooled  ridge 0.286 -> 0.266 | linear 0.315 -> 0.444 | kNN 0.434 -> 0.332
+16:07:10 none_res224_s0: untrained-encoder results reused (same architecture, seed and probe settings)
+16:07:10 none_res224_s0: probing the trained encoder (epoch 30)
+16:10:54 none_res224_s0: test pooled  ridge 0.286 -> 0.283 | linear 0.315 -> 0.284 | kNN 0.434 -> 0.386
+16:10:55 svreg_res224_s0: untrained-encoder results reused (same architecture, seed and probe settings)
+16:10:55 svreg_res224_s0: probing the trained encoder (epoch 30)
+16:14:45   warning: SGD linear probe 0.3804 > 1.1 x ridge 0.3447; raise --linear-epochs
+16:14:45 svreg_res224_s0: test pooled  ridge 0.286 -> 0.337 | linear 0.315 -> 0.352 | kNN 0.434 -> 0.541
+16:14:46 svreg_slow_whitened_k4_res224_s0: untrained-encoder results reused (same architecture, seed and probe settings)
+16:14:46 svreg_slow_whitened_k4_res224_s0: probing the trained encoder (epoch 30)
+16:18:31 svreg_slow_whitened_k4_res224_s0: test pooled  ridge 0.286 -> 0.236 | linear 0.315 -> 0.244 | kNN 0.434 -> 0.273
+16:18:32 vicreg_res224_s0: untrained-encoder results reused (same architecture, seed and probe settings)
+16:18:32 vicreg_res224_s0: probing the trained encoder (epoch 30)
+16:22:14 vicreg_res224_s0: test pooled  ridge 0.286 -> 0.309 | linear 0.315 -> 0.316 | kNN 0.434 -> 0.489
+16:22:15 vicreg_slow_per_channel_k4_res224_s0: untrained-encoder results reused (same architecture, seed and probe settings)
+16:22:15 vicreg_slow_per_channel_k4_res224_s0: probing the trained encoder (epoch 30)
+16:25:59 vicreg_slow_per_channel_k4_res224_s0: test pooled  ridge 0.286 -> 0.271 | linear 0.315 -> 0.285 | kNN 0.434 -> 0.287
+16:26:03 wrote /scratch/asv8785/am_runs/test_mse_summary.csv
+
+=== test split, pooled features: MSE on z-scored targets, untrained -> trained (lower is better; 1.0 ~ predicting the mean) ===
+                                        linear alpha     linear zeta     linear mean     ridge alpha      ridge zeta      ridge mean       knn alpha        knn zeta        knn mean
+run                                                                                                                                                                                 
+mine_k4_res224_s0                     0.069 -> 0.041  0.561 -> 0.847  0.315 -> 0.444  0.076 -> 0.033  0.495 -> 0.499  0.286 -> 0.266  0.087 -> 0.012  0.780 -> 0.653  0.434 -> 0.332
+none_res224_s0                        0.069 -> 0.093  0.561 -> 0.474  0.315 -> 0.284  0.076 -> 0.092  0.495 -> 0.474  0.286 -> 0.283  0.087 -> 0.173  0.780 -> 0.598  0.434 -> 0.386
+svreg_res224_s0                       0.069 -> 0.151  0.561 -> 0.553  0.315 -> 0.352  0.076 -> 0.146  0.495 -> 0.527  0.286 -> 0.337  0.087 -> 0.315  0.780 -> 0.767  0.434 -> 0.541
+svreg_slow_whitened_k4_res224_s0      0.069 -> 0.032  0.561 -> 0.456  0.315 -> 0.244  0.076 -> 0.032  0.495 -> 0.440  0.286 -> 0.236  0.087 -> 0.020  0.780 -> 0.527  0.434 -> 0.273
+vicreg_res224_s0                      0.069 -> 0.214  0.561 -> 0.417  0.315 -> 0.316  0.076 -> 0.204  0.495 -> 0.413  0.286 -> 0.309  0.087 -> 0.403  0.780 -> 0.575  0.434 -> 0.489
+vicreg_slow_per_channel_k4_res224_s0  0.069 -> 0.087  0.561 -> 0.484  0.315 -> 0.285  0.076 -> 0.085  0.495 -> 0.458  0.286 -> 0.271  0.087 -> 0.071  0.780 -> 0.503  0.434 -> 0.287
+
+=== valid split, pooled features: MSE on z-scored targets, untrained -> trained (lower is better; 1.0 ~ predicting the mean) ===
+                                        linear alpha     linear zeta     linear mean     ridge alpha      ridge zeta      ridge mean       knn alpha        knn zeta        knn mean
+run                                                                                                                                                                                 
+mine_k4_res224_s0                     0.115 -> 0.012  0.473 -> 0.865  0.294 -> 0.439  0.104 -> 0.010  0.424 -> 0.496  0.264 -> 0.253  0.071 -> 0.006  0.645 -> 0.611  0.358 -> 0.309
+none_res224_s0                        0.115 -> 0.076  0.473 -> 0.431  0.294 -> 0.253  0.104 -> 0.076  0.424 -> 0.429  0.264 -> 0.252  0.071 -> 0.154  0.645 -> 0.538  0.358 -> 0.346
+svreg_res224_s0                       0.115 -> 0.195  0.473 -> 0.566  0.294 -> 0.380  0.104 -> 0.162  0.424 -> 0.527  0.264 -> 0.345  0.071 -> 0.236  0.645 -> 0.793  0.358 -> 0.514
+svreg_slow_whitened_k4_res224_s0      0.115 -> 0.017  0.473 -> 0.414  0.294 -> 0.216  0.104 -> 0.017  0.424 -> 0.405  0.264 -> 0.211  0.071 -> 0.015  0.645 -> 0.478  0.358 -> 0.246
+vicreg_res224_s0                      0.115 -> 0.261  0.473 -> 0.526  0.294 -> 0.394  0.104 -> 0.231  0.424 -> 0.529  0.264 -> 0.380  0.071 -> 0.355  0.645 -> 0.495  0.358 -> 0.425
+vicreg_slow_per_channel_k4_res224_s0  0.115 -> 0.058  0.473 -> 0.442  0.294 -> 0.250  0.104 -> 0.059  0.424 -> 0.436  0.264 -> 0.248  0.071 -> 0.058  0.645 -> 0.393  0.358 -> 0.225

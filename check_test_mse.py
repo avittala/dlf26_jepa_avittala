@@ -13,6 +13,10 @@ train trajectories (same seed -> same split), and the chosen probe is scored on 
 The valid split is not used for fitting or selection; with --also-valid the same probes are also scored on valid, which
 should reproduce the history.json numbers of the last epoch (a sanity check that nothing changed).
 
+am_jepa.py train now runs the same evaluation by itself after the last epoch (and when a finished run is resubmitted);
+this script is for runs that finished before that, or to re-evaluate everything with common settings. Both use the
+same functions and share <runs>/_test_eval_init.json.
+
 Needs the test split in the cache:  python am_jepa.py build-cache --raw $RAW --out $CACHE --res 224 --splits test ...
 Writes <run>/test_eval.json for each run and <runs>/test_mse_summary.csv; prints a table. Runs that already have a
 test_eval.json with the same settings are skipped (so a preempted job resumes), unless --overwrite.
@@ -22,15 +26,10 @@ import json
 import sys
 from pathlib import Path
 
-import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import am_jepa as A                                                    # noqa: E402
-
-ARCH_KEYS = ["seed", "dims", "num_res_blocks", "res", "out_hw", "num_frames"]
-DATA_KEYS = ["res", "seed", "probe_holdout_frac", "probe_window_stride", "num_frames", "window_stride"]
-
 
 def run_dirs(runs, only):
     ds = sorted(d for d in Path(runs).iterdir() if d.is_dir() and (d / "last.pt").exists())
@@ -50,27 +49,9 @@ def namespace(cfg, args):
     a.cache, a.repo_dir, a.threads = args.cache, args.repo_dir, args.threads
     a.precision, a.data_device, a.cudnn_benchmark = args.precision, args.data_device, cfg.get("cudnn_benchmark", True)
     a.linear_epochs, a.diag_windows = args.linear_epochs, 64
+    a.test_window_stride, a.test_also_valid, a.test_flat = args.test_window_stride, args.also_valid, args.flat
     a.out_hw = cfg.get("out_hw")
     return a
-
-
-def probe_all(enc, pred, S, a, device, amp, args):
-    """Fit on train (W_fit), select on held-out train (W_sel), score on test (and valid)."""
-    F_ = a.num_frames
-    keep_flat = args.flat
-    emb = lambda split, W: A.embed(enc, pred, split, W, F_, device, amp, keep_flat=keep_flat)[:2]
-    pf, ff = emb(S["train"], S["W_fit"])
-    ps, fs = emb(S["train"], S["W_sel"])
-    yfit, ysel = S["train"].y[S["W_fit"][:, 0]], S["train"].y[S["W_sel"][:, 0]]
-    out = {}
-    for name in ["test"] + (["valid"] if args.also_valid else []):
-        split, W = S[name], S[f"W_{name}"]
-        pe, fe = emb(split, W)
-        ye = split.y[W[:, 0]]
-        out[name] = {"pooled": A.probe_features(pf, ps, pe, yfit, ysel, ye, a, device, with_ridge=True)}
-        if keep_flat:
-            out[name]["flat"] = A.probe_features(ff, fs, fe, yfit, ysel, ye, a, device, with_ridge=False)
-    return out
 
 
 def rows(run, stage, epoch, res):
@@ -93,7 +74,7 @@ def main():
     p.add_argument("--only", nargs="*", default=None, help="evaluate only these run folder names")
     p.add_argument("--linear-epochs", type=int, default=1000, help="same for every run, so linear numbers compare")
     p.add_argument("--test-window-stride", type=int, default=1, help="1 = every window of the test split (like valid)")
-    p.add_argument("--also-valid", action=argparse.BooleanOptionalAction, default=True,
+    p.add_argument("--also-valid", action=argparse.BooleanOptionalAction, default=False,
                    help="also score on valid (reproduces history.json's last epoch; a sanity check)")
     p.add_argument("--flat", action="store_true", help="also probe flattened 128x14x14 features (slow; SGD linear only)")
     p.add_argument("--overwrite", action="store_true")
@@ -105,72 +86,45 @@ def main():
     mu, _ = A.import_repo(args.repo_dir)
     dirs = run_dirs(args.runs, args.only)
     A.log(f"{len(dirs)} runs: {', '.join(d.name for d in dirs)}")
-    settings = {"linear_epochs": args.linear_epochs, "test_window_stride": args.test_window_stride,
-                "also_valid": args.also_valid, "flat": args.flat}
-    init_cache_file = Path(args.runs) / "_test_eval_init.json"
-    init_cache = json.loads(init_cache_file.read_text()) if init_cache_file.exists() and not args.overwrite else {}
-
     device = amp = None
-    data_key = S = None
-    arch_key = build = None
+    data_key = arch_key = S = build = None
     all_rows = []
     for d in dirs:
         out_file = d / "test_eval.json"
-        if out_file.exists() and not args.overwrite:
-            prev = json.loads(out_file.read_text())
-            if prev.get("settings") == settings:
-                A.log(f"{d.name}: {out_file.name} exists with the same settings, reusing it")
-                all_rows += list(rows(d.name, "init", 0, prev["init"])) + list(rows(d.name, "final", prev["final_epoch"], prev["final"]))
-                continue
         ck = torch.load(d / "last.pt", map_location="cpu", weights_only=False)
         cfg = ck["config"]
-        finished = ck.get("mid") is None and ck["epoch"] >= cfg["epochs"]
-        if not finished:
-            A.log(f"warning: {d.name} is not finished (epoch {ck['epoch']}/{cfg['epochs']}"
-                  f"{', mid-epoch' if ck.get('mid') else ''}); evaluating its latest weights anyway")
         a = namespace(cfg, args)
-        if device is None:
-            device, amp = A.setup_device(a)
-
-        dk = json.dumps({k: cfg.get(k) for k in DATA_KEYS}, sort_keys=True)
-        if dk != data_key:                                             # (re)load data only when the split setup differs
-            S, data_dev, C_in = A.setup_data(a, device)
-            S["W_valid"] = S["W_val"]
-            S["test"] = A.Split(Path(a.cache) / f"res{a.res}", "test", data_dev)
-            S["W_test"] = S["test"].windows(range(S["test"].X.shape[0]), args.test_window_stride, a.num_frames)
-            A.log(f"test: {S['test'].X.shape[0]} trajectories, {len(S['W_test'])} windows")
-            data_key, arch_key = dk, None
-        ak = json.dumps({k: cfg.get(k) for k in ARCH_KEYS}, sort_keys=True)
-        if ak != arch_key:
-            build, _, _ = A.model_builder(a, mu, C_in, device)
-            arch_key = ak
-
-        # init: identical for runs that share architecture, seed, data split and probe settings -> computed once
-        ik = json.dumps({"arch": ak, "data": dk, "settings": settings, "wd": cfg["wd_grid"], "k": cfg["k_grid"]}, sort_keys=True)
-        if ik not in init_cache:
-            enc, pred = build(a.seed)                                  # same seed as training -> same initial weights
-            A.log(f"{d.name}: probing the untrained encoder (seed {a.seed})")
-            init_cache[ik] = probe_all(enc, pred, S, a, device, amp, args)
-            init_cache_file.write_text(json.dumps(init_cache, indent=1))
+        if args.overwrite and out_file.exists():
+            out_file.unlink()
+        if A.test_eval_done(d, A.test_settings(a)):
+            A.log(f"{d.name}: test_eval.json exists with the same settings, reusing it")
+            rec = json.loads(out_file.read_text())
         else:
-            A.log(f"{d.name}: untrained-encoder results reused (same architecture, seed and probe settings)")
-        init_res = init_cache[ik]
-
-        enc, pred = build(a.seed)
-        enc.load_state_dict(ck["enc"]); pred.load_state_dict(ck["pred"])
-        A.log(f"{d.name}: probing the trained encoder (epoch {ck['epoch']})")
-        final_res = probe_all(enc, pred, S, a, device, amp, args)
-        rec = {"run": d.name, "criterion": cfg["criterion"], "criterion_hp": cfg.get("criterion_hp"),
-               "final_epoch": ck["epoch"], "finished": finished, "settings": settings,
-               "n_test_windows": len(S["W_test"]), "init": init_res, "final": final_res}
-        out_file.write_text(json.dumps(rec, indent=1))
-        all_rows += list(rows(d.name, "init", 0, init_res)) + list(rows(d.name, "final", ck["epoch"], final_res))
-        t, i = final_res["test"]["pooled"], init_res["test"]["pooled"]
-        A.log(f"{d.name}: test pooled  ridge {i['ridge']['mean']:.3f} -> {t['ridge']['mean']:.3f} | "
-              f"linear {i['linear']['mean']:.3f} -> {t['linear']['mean']:.3f} | kNN {i['knn']['mean']:.3f} -> {t['knn']['mean']:.3f}")
-        del enc, pred, ck
-        if device.type == "cuda":
-            torch.cuda.empty_cache()
+            finished = ck.get("mid") is None and ck["epoch"] >= cfg["epochs"]
+            if not finished:
+                A.log(f"warning: {d.name} is not finished (epoch {ck['epoch']}/{cfg['epochs']}"
+                      f"{', mid-epoch' if ck.get('mid') else ''}); evaluating its latest weights anyway")
+            if device is None:
+                device, amp = A.setup_device(a)
+            dk = json.dumps({k: cfg.get(k) for k in A.TEST_DATA_KEYS}, sort_keys=True)
+            if dk != data_key:                                         # (re)load data only when the split setup differs
+                S, data_dev, C_in = A.setup_data(a, device)
+                data_key, arch_key = dk, None
+            if not A.attach_test_split(S, a, data_dev, args.test_window_stride):
+                raise SystemExit(f"no test split in {Path(a.cache) / f'res{a.res}'}: build it first "
+                                 f"(SPLITS=test sbatch slurm/build_cache.sbatch)")
+            ak = json.dumps({k: cfg.get(k) for k in A.TEST_ARCH_KEYS}, sort_keys=True)
+            if ak != arch_key:
+                build, _, _ = A.model_builder(a, mu, C_in, device)
+                arch_key = ak
+            enc, pred = build(a.seed)
+            enc.load_state_dict(ck["enc"]); pred.load_state_dict(ck["pred"])
+            rec = A.test_eval(d, enc, pred, build, S, a, cfg, ck["epoch"], finished, device, amp)
+            del enc, pred
+            if device.type == "cuda":
+                torch.cuda.empty_cache()
+        del ck
+        all_rows += list(rows(d.name, "init", 0, rec["init"])) + list(rows(d.name, "final", rec["final_epoch"], rec["final"]))
 
     import pandas as pd
     df = pd.DataFrame(all_rows)

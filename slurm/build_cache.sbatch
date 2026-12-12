@@ -10,7 +10,6 @@
 #SBATCH --partition=n2c48m24
 # Full 224x224 cache from train + valid (bilinear 256->224 like the repo), checked against the repo loader.
 # Other resolutions: sbatch --export=ALL,RES=64 slurm/build_cache.sbatch
-# Test split only (for check_test_mse.py): SPLITS=test sbatch slurm/build_cache.sbatch
 set -euo pipefail
 source nyu_env.sh
 RES=${RES:-224}
