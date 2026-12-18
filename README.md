@@ -12,7 +12,7 @@ Data is expected at `/scratch/$USER/data/active_matter/data/{train,valid,test}` 
 | `smoke_cpu.sh` | CPU smoke test on 2 files per split |
 | `slurm/build_cache.sbatch` | full 224x224 cache (CPU job) |
 | `slurm/train_array.sbatch` | none / VICReg / SVReg, one GPU each |
-| `am_jepa.py` | build-cache, train, summarize (your criterion: `my_criterion()`) |
+| `am_jepa.py` | build-cache, train, summarize |
 
 ## 1. One-time environment (interactive CPU job, ~10-15 min)
 ```bash
