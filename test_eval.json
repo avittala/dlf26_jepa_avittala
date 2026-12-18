@@ -1,0 +1,73 @@
+{
+ "run": "vicreg_slow_per_channel_k4_ls5_res224_s1",
+ "criterion": "vicreg_slow_per_channel",
+ "criterion_hp": {
+  "K": 4,
+  "lambda_s": 5.0,
+  "lambda_b": 1.0,
+  "lambda_r": 1.0,
+  "std_coeff": 40.0,
+  "cov_coeff": 2.0
+ },
+ "final_epoch": 30,
+ "finished": true,
+ "settings": {
+  "linear_epochs": 1000,
+  "test_window_stride": 1,
+  "also_valid": false,
+  "flat": false
+ },
+ "n_test_windows": 1924,
+ "init": {
+  "test": {
+   "pooled": {
+    "linear": {
+     "alpha": 0.0743413046002388,
+     "zeta": 0.4933418929576874,
+     "mean": 0.2838415987789631,
+     "wd": 0.1
+    },
+    "ridge": {
+     "alpha": 0.07438872754573822,
+     "zeta": 0.4929092824459076,
+     "mean": 0.2836490049958229,
+     "lam": 0.01
+    },
+    "ridge_check": 0.2836490049958229,
+    "knn": {
+     "alpha": 0.1077566146850586,
+     "zeta": 0.6147680282592773,
+     "mean": 0.36126232147216797,
+     "k": 20,
+     "metric": "euclidean"
+    }
+   }
+  }
+ },
+ "final": {
+  "test": {
+   "pooled": {
+    "linear": {
+     "alpha": 0.04747030511498451,
+     "zeta": 0.33278051018714905,
+     "mean": 0.19012540765106678,
+     "wd": 0.1
+    },
+    "ridge": {
+     "alpha": 0.047543421387672424,
+     "zeta": 0.3308669924736023,
+     "mean": 0.18920520693063736,
+     "lam": 0.01
+    },
+    "ridge_check": 0.18920520693063736,
+    "knn": {
+     "alpha": 0.04744022339582443,
+     "zeta": 0.3613238036632538,
+     "mean": 0.2043820135295391,
+     "k": 10,
+     "metric": "euclidean"
+    }
+   }
+  }
+ }
+}
